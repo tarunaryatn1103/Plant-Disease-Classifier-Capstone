@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="floating-shapes">
+        <div class="shape shape1"></div>
+        <div class="shape shape2"></div>
+        <div class="shape shape3"></div>
+        <div class="shape shape4"></div>
+        <div class="shape shape5"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo-animate">
+                    <h1>🌱 Plant Disease Classifier</h1>
+                </div>
+                <p class="tagline">AI-Powered Plant Health Detection with Explainable Grad-CAM Visualization</p>
+            </div>
+        </header>
+
+        <main>
+            <div class="ai-info-banner">
+                <div class="ai-info-content">
+                    <div class="ai-info-left">
+                        <h3>🤖 AI-Powered Plant Disease Detection</h3>
+                        <p>This system uses <strong>Deep Learning (Convolutional Neural Networks)</strong> with <strong>Grad-CAM Visualization</strong> to detect plant diseases with high accuracy. Upload a leaf image to get instant predictions with explainable AI insights!</p>
+                    </div>
+                    <div class="ai-info-right">
+                        <button class="info-toggle" onclick="toggleAIInfo()">📚 Learn More About AI</button>
+                    </div>
+                </div>
+                <div id="aiInfoDetails" class="ai-info-details" style="display: none;">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4>🧠 How It Works</h4>
+                            <p>A trained deep learning model (CNN) analyzes leaf images pixel-by-pixel to identify disease patterns. The model learned from thousands of labeled plant images during training.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🔍 What is Grad-CAM?</h4>
+                            <p><strong>Grad-CAM (Gradient-weighted Class Activation Mapping)</strong> is an Explainable AI technique that shows which regions of the image the model focused on when making a prediction. Red = High importance areas.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>📊 Model Performance</h4>
+                            <p>This model was trained on the <strong>PlantVillage dataset</strong> with thousands of images across multiple plant species (Tomato, Potato, Pepper) and disease categories.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>✅ Why Explainability Matters</h4>
+                            <p>Unlike "black box" AI, Grad-CAM allows farmers and agronomists to verify if the AI made the right decision by seeing the disease evidence on the leaf.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feature-showcase">
+                <div class="feature-card feature-1">
+                    <div class="feature-icon">🔬</div>
+                    <h3>Advanced AI</h3>
+                    <p>Deep Learning CNN trained on 16,000+ plant images</p>
+                </div>
+                <div class="feature-card feature-2">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Explainable</h3>
+                    <p>Grad-CAM visualization shows AI decision reasoning</p>
+                </div>
+                <div class="feature-card feature-3">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Real-Time</h3>
+                    <p>Get instant disease predictions in seconds</p>
+                </div>
+                <div class="feature-card feature-4">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Accurate</h3>
+                    <p>High accuracy across multiple plant species</p>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-box" id="uploadBox">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h2>Upload Leaf Image</h2>
+                    <p>Drag and drop your image here or click to select</p>
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing plant disease...</p>
+            </div>
+
+            <div id="results" class="results" style="display: none;">
+                <div class="results-container">
+                    <div class="image-section">
+                        <div class="image-wrapper">
+                            <img id="uploadedImage" src="" alt="Uploaded image" class="result-image">
+                            <span class="image-label">Original Image</span>
+                        </div>
+                        <div class="image-wrapper">
+                            <img id="gradcamImage" src="" alt="Grad-CAM" class="result-image">
+                            <span class="image-label">Grad-CAM Heatmap</span>
+                        </div>
+                    </div>
+
+                    <div class="prediction-section">
+                        <div class="prediction-header">
+                            <h2>Prediction Result</h2>
+                            <button class="btn-secondary" onclick="resetUpload()">Upload Another</button>
+                        </div>
+
+                        <div class="main-prediction">
+                            <div class="disease-name">
+                                <h3 id="diseaseName"></h3>
+                            </div>
+                            <div class="confidence-container">
+                                <div class="confidence-meter">
+                                    <div class="confidence-bar" id="confidenceBar"></div>
+                                </div>
+                                <div class="confidence-text">
+                                    <span id="confidencePercentage" class="confidence-value"></span>
+                                    <span class="confidence-label">Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="top-predictions">
+                            <h4>Top Predictions</h4>
+                            <div class="predictions-list" id="predictionsList"></div>
+                        </div>
+
+                        <div class="interpretation-section">
+                            <h4>🔍 AI Interpretation & Explanation</h4>
+                            <div class="interpretation-content">
+                                <div class="disease-explanation">
+                                    <p><strong>🌿 Disease Detected:</strong> <span id="explanationDiseaseType" style="color: #FF6B6B; font-weight: 700;"></span></p>
+                                    <p><strong>📋 What to Look For:</strong> <span id="explanationDescription"></span></p>
+                                </div>
+                                <div class="gradcam-analysis">
+                                    <p><strong>🧠 How the AI Diagnosed This:</strong></p>
+                                    <p id="explanationWhatAISaw" style="margin-top: 10px; font-style: italic; color: #555;"></p>
+                                </div>
+                                <div class="focus-details">
+                                    <p><strong>⚡ Model Confidence Level:</strong></p>
+                                    <span id="focusIntensity" class="focus-badge"></span>
+                                    <div class="attention-breakdown">
+                                        <div class="attention-item">
+                                            <span>🔴 High Attention (Red Zones)</span>
+                                            <span id="highAttention"></span>
+                                        </div>
+                                        <div class="attention-item">
+                                            <span>🟡 Medium Attention (Orange/Yellow)</span>
+                                            <span id="mediumAttention"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-box">
+                            <p><strong>ℹ️ How to Read the Heatmap:</strong></p>
+                            <ul>
+                                <li><strong>Red/Orange (Hot) Areas:</strong> High importance - The AI detected disease features here</li>
+                                <li><strong>Yellow/Green (Warm) Areas:</strong> Medium importance - Supporting evidence</li>
+                                <li><strong>Blue/Cool Areas:</strong> Low importance - Normal leaf tissue</li>
+                            </ul>
+                        </div>
+
+                        <div class="ai-explanation-box">
+                            <h4>🎓 Understanding the AI Decision</h4>
+                            <div class="ai-explanation-content">
+                                <div class="explanation-item">
+                                    <span class="explanation-label">What the Model Did:</span>
+                                    <span class="explanation-text">The CNN analyzed the leaf image in multiple passes, extracting features like texture, color, shape, and patterns at different scales to identify disease characteristics.</span>
+                                </div>
+                                <div class="explanation-item">
+                                    <span class="explanation-label">Why These Areas Mattered:</span>
+                                    <span class="explanation-text">The Grad-CAM highlighted regions that strongly activated disease-detection neurons in the model, indicating high correlation with the predicted disease.</span>
+                                </div>
+                                <div class="explanation-item">
+                                    <span class="explanation-label">Confidence Score Meaning:</span>
+                                    <span class="explanation-text">The percentage shows the model's probability that this is the correct disease. Higher = more certain. Scores above 70% are generally reliable for farmer decisions.</span>
+                                </div>
+                                <div class="explanation-item">
+                                    <span class="explanation-label">How It Learned:</span>
+                                    <span class="explanation-text">This model was trained on 16,000+ labeled leaf images using supervised learning, learning to map visual features to specific diseases.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error" class="error" style="display: none;">
+                <p id="errorMessage"></p>
+                <button class="btn-secondary" onclick="resetUpload()">Try Again</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Plant Disease Classifier | Using Deep Learning & Grad-CAM | Powered by AI 🚀</p>
+            <p><a href="https://github.com/tarunaryatn1103" target="_blank" style="color: white; text-decoration: none;">📱 GitHub: @tarunaryatn1103</a></p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
